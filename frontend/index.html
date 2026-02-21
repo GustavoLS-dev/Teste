@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Produtos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Produtos Cadastrados</h1>
+
+  <nav>
+    <a href="index.html">Lista</a>
+    <a href="cadastro.html">Cadastrar</a>
+  </nav>
+
+  <div id="lista"></div>
+</div>
+
+<script>
+const API = "http://localhost:3000/produtos";
+
+async function carregar() {
+  try {
+    const res = await fetch(API);
+    const produtos = await res.json();
+
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    if (produtos.length === 0) {
+      lista.innerHTML = "<p>Nenhum produto cadastrado.</p>";
+      return;
+    }
+
+    produtos.forEach(p => {
+      lista.innerHTML += `
+        <div class="produto">
+          <strong>${p.nome}</strong><br>
+          <span class="preco">R$ ${Number(p.preco).toFixed(2)}</span><br>
+          <small>${p.descricao || ""}</small>
+          <button onclick="deletar(${p.id})">Excluir</button>
+        </div>
+      `;
+    });
+
+  } catch (error) {
+    document.getElementById("lista").innerHTML =
+      "<p>Erro ao carregar produtos.</p>";
+    console.error(error);
+  }
+}
+
+async function deletar(id) {
+  const confirmar = confirm("Deseja deletar este produto?");
+  if (!confirmar) return;
+
+  try {
+    await fetch(`${API}/${id}`, {
+      method: "DELETE"
+    });
+
+    carregar(); // atualiza lista
+
+  } catch (error) {
+    alert("Erro ao deletar.");
+    console.error(error);
+  }
+}
+
+carregar();
+</script>
+
+</body>
+</html>
